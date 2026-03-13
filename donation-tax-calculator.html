@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기부금 세제혜택 비교 계산기 — 사회복지공동모금회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FDFCF9;
+    --surface2: #EDE9E1;
+    --text-primary: #1A1916;
+    --text-secondary: #6B6760;
+    --text-muted: #A09D97;
+    --accent: #1D6A4A;
+    --accent-light: #D4EDDF;
+    --accent-mid: #2D9B6A;
+    --border: #D4D0C8;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: var(--accent);
+    padding: 48px 0 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 10%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .header-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.85);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .header h1 {
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .header p {
+    color: rgba(255,255,255,0.72);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* Main content */
+  .main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Tab */
+  .tab-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 2rem;
+  }
+  .tab-btn {
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Noto Sans KR', sans-serif;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow);
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  /* Slider */
+  .slider-group { margin-bottom: 1.4rem; }
+  .slider-group:last-child { margin-bottom: 0; }
+  .slider-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .slider-name { font-size: 13px; color: var(--text-secondary); }
+  .slider-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface2);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+  /* Comparison grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .compare-card {
+    border-radius: 14px;
+    padding: 1.1rem;
+    border: 1px solid var(--border);
+  }
+  .compare-card.legal {
+    background: var(--accent-light);
+    border-color: rgba(29,106,74,0.25);
+  }
+  .compare-card.general {
+    background: var(--surface);
+  }
+  .cc-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .cc-label.green { color: var(--accent); }
+  .cc-label.gray { color: var(--text-muted); }
+  .cc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    font-size: 12px;
+  }
+  .cc-row:last-child { border-bottom: none; }
+  .cc-row-name { color: var(--text-secondary); }
+  .cc-row-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .cc-row-val.accent { color: var(--accent); }
+
+  /* Diff banner */
+  .diff-banner {
+    background: var(--accent);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  .diff-banner-label { font-size: 13px; color: rgba(255,255,255,0.75); }
+  .diff-banner-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  /* Bars */
+  .bar-section { margin-bottom: 1.25rem; }
+  .bar-title { font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px; }
+  .bar-row-wrap { margin-bottom: 10px; }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .bar-tag {
+    font-size: 11px;
+    font-weight: 500;
+    width: 72px;
+    text-align: right;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+  }
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: var(--surface2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    min-width: 30px;
+  }
+  .bar-fill.green { background: var(--accent-mid); }
+  .bar-fill.gray { background: #B4B2A9; }
+  .bar-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  /* Warning */
+  .warn-box {
+    background: #FAEEDA;
+    border: 1px solid #EF9F27;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #633806;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* Note */
+  .note-box {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-top: 0.5rem;
+  }
+  .note-box strong { color: var(--text-secondary); font-weight: 500; }
+
+  /* Footer */
+  footer {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 2rem 3rem;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.8;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 500px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .diff-banner-val { font-size: 18px; }
+    .header { padding: 36px 0 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">사회복지공동모금회 · 법정기부금단체</div>
+    <h1>기부금 세제혜택<br>비교 계산기</h1>
+    <p>법정기부금(사회복지공동모금회)과 일반 지정기부금의<br>실제 절세 효과를 직접 비교해보세요.</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="tab-wrap">
+    <button class="tab-btn active" onclick="setTab('individual')">개인 기부자</button>
+    <button class="tab-btn" onclick="setTab('corp')">법인 기부자</button>
+  </div>
+
+  <!-- Individual panel -->
+  <div id="individual-panel">
+    <div class="card">
+      <div class="card-title">기부 조건 입력</div>
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-name">연간 소득금액</span>
+          <span class="slider-value" id="inc-label">5,000만원</span>
+        </div>
+        <input type="range" id="income-slider" min="1000" max="30000" step="500" value="5000" oninput="updateIndividual()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-name">기부 금액</span>
+          <span class="slider-value" id="don-label">500만원</span>
+        </div>
+        <input type="range" id="donation-slider" min="100" max="10000" step="100" value="500" oninput="updateIndividual()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Corp panel -->
+  <div id="corp-panel" style="display:none;">
+    <div class="card">
+      <div class="card-title">기부 조건 입력</div>
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-name">기준소득금액 (법인세 차감 전)</span>
+          <span class="slider-value" id="corp-inc-label">10억원</span>
+        </div>
+        <input type="range" id="corp-income-slider" min="10000" max="500000" step="5000" value="100000" oninput="updateCorp()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-name">기부 금액</span>
+          <span class="slider-value" id="corp-don-label">3,000만원</span>
+        </div>
+        <input type="range" id="corp-donation-slider" min="500" max="100000" step="500" value="3000" oninput="updateCorp()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="compare-grid">
+    <div class="compare-card legal">
+      <div class="cc-label green">법정기부금<br>(사회복지공동모금회)</div>
+      <div class="cc-row"><span class="cc-row-name">공제 한도</span><span class="cc-row-val accent" id="legal-limit">—</span></div>
+      <div class="cc-row"><span class="cc-row-name">실제 공제액</span><span class="cc-row-val accent" id="legal-deduct">—</span></div>
+      <div class="cc-row"><span class="cc-row-name">세금 절감액</span><span class="cc-row-val accent" id="legal-save">—</span></div>
+    </div>
+    <div class="compare-card general">
+      <div class="cc-label gray">일반 지정기부금</div>
+      <div class="cc-row"><span class="cc-row-name">공제 한도</span><span class="cc-row-val" id="gen-limit">—</span></div>
+      <div class="cc-row"><span class="cc-row-name">실제 공제액</span><span class="cc-row-val" id="gen-deduct">—</span></div>
+      <div class="cc-row"><span class="cc-row-name">세금 절감액</span><span class="cc-row-val" id="gen-save">—</span></div>
+    </div>
+  </div>
+
+  <div class="diff-banner">
+    <span class="diff-banner-label">법정기부금 추가 절세 효과</span>
+    <span class="diff-banner-val" id="diff-amount">+0원</span>
+  </div>
+
+  <div class="card bar-section">
+    <div class="bar-title">세금 절감액 비교</div>
+    <div class="bar-row-wrap">
+      <div class="bar-row">
+        <span class="bar-tag">법정기부금</span>
+        <div class="bar-track"><div class="bar-fill green" id="bar-legal"><span class="bar-num" id="bar-legal-label"></span></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-tag">일반기부금</span>
+        <div class="bar-track"><div class="bar-fill gray" id="bar-gen"><span class="bar-num" id="bar-gen-label"></span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="warn-ind" class="warn-box"></div>
+  <div id="warn-corp" class="warn-box"></div>
+
+  <div class="note-box" id="note-ind">
+    <strong>개인 공제 기준</strong><br>
+    · 법정기부금: 소득금액의 <strong>100%</strong>까지 세액공제<br>
+    · 일반 지정기부금: 소득금액의 <strong>30%</strong>까지 세액공제<br>
+    · 세액공제율: 1천만원 이하 <strong>15%</strong>, 초과분 <strong>30%</strong>
+  </div>
+  <div class="note-box" id="note-corp" style="display:none;">
+    <strong>법인 손금산입 기준</strong><br>
+    · 법정기부금: 기준소득금액의 <strong>50%</strong>까지 손금산입<br>
+    · 일반 지정기부금: 기준소득금액의 <strong>10%</strong>까지 손금산입<br>
+    · 세율 19% 적용 기준 (실제 세율에 따라 다를 수 있음)
+  </div>
+
+</div>
+
+<footer>
+  본 계산기는 참고용이며, 실제 세제혜택은 개인/법인의 상황에 따라 다를 수 있습니다.<br>
+  정확한 세무 상담은 전문가에게 문의하시기 바랍니다.<br><br>
+  <a href="https://www.chest.or.kr" target="_blank">사회복지공동모금회 공식 홈페이지</a>
+</footer>
+
+<script>
+function fmt(n) {
+  if (n === 0) return '0원';
+  if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억원';
+  if (n >= 10000) {
+    const uk = Math.floor(n / 100000000);
+    const man = Math.round((n % 100000000) / 10000);
+    if (uk > 0 && man > 0) return uk + '억 ' + man.toLocaleString() + '만원';
+    if (uk > 0) return uk + '억원';
+    return man.toLocaleString() + '만원';
+  }
+  return n.toLocaleString() + '원';
+}
+
+function calcIndivTax(amt) {
+  const base = Math.min(amt, 10000000);
+  const over = Math.max(amt - 10000000, 0);
+  return Math.round(base * 0.15 + over * 0.30);
+}
+
+function updateIndividual() {
+  const income = parseInt(document.getElementById('income-slider').value) * 10000;
+  const donation = parseInt(document.getElementById('donation-slider').value) * 10000;
+  document.getElementById('inc-label').textContent = fmt(income);
+  document.getElementById('don-label').textContent = fmt(donation);
+
+  const legalLimit = income;
+  const genLimit = Math.round(income * 0.30);
+  const legalDeduct = Math.min(donation, legalLimit);
+  const genDeduct = Math.min(donation, genLimit);
+  const legalSave = calcIndivTax(legalDeduct);
+  const genSave = calcIndivTax(genDeduct);
+  const diff = legalSave - genSave;
+
+  document.getElementById('legal-limit').textContent = fmt(legalLimit);
+  document.getElementById('legal-deduct').textContent = fmt(legalDeduct);
+  document.getElementById('legal-save').textContent = fmt(legalSave);
+  document.getElementById('gen-limit').textContent = fmt(genLimit);
+  document.getElementById('gen-deduct').textContent = fmt(genDeduct);
+  document.getElementById('gen-save').textContent = fmt(genSave);
+  document.getElementById('diff-amount').textContent = '+' + fmt(diff);
+
+  const warn = document.getElementById('warn-ind');
+  if (donation > genLimit && donation <= legalLimit) {
+    warn.style.display = 'block';
+    warn.textContent = '⚠ 일반기부금은 한도 초과! 초과분 ' + fmt(donation - genLimit) + '은 공제 불가합니다. 사회복지공동모금회에 기부하시면 전액 공제받을 수 있습니다.';
+  } else {
+    warn.style.display = 'none';
+  }
+
+  const maxSave = Math.max(legalSave, genSave, 1);
+  document.getElementById('bar-legal').style.width = Math.round(legalSave / maxSave * 100) + '%';
+  document.getElementById('bar-gen').style.width = Math.round(genSave / maxSave * 100) + '%';
+  document.getElementById('bar-legal-label').textContent = fmt(legalSave);
+  document.getElementById('bar-gen-label').textContent = fmt(genSave);
+}
+
+function updateCorp() {
+  const income = parseInt(document.getElementById('corp-income-slider').value) * 10000;
+  const donation = parseInt(document.getElementById('corp-donation-slider').value) * 10000;
+  document.getElementById('corp-inc-label').textContent = fmt(income);
+  document.getElementById('corp-don-label').textContent = fmt(donation);
+
+  const taxRate = 0.19;
+  const legalLimit = Math.round(income * 0.50);
+  const genLimit = Math.round(income * 0.10);
+  const legalDeduct = Math.min(donation, legalLimit);
+  const genDeduct = Math.min(donation, genLimit);
+  const legalSave = Math.round(legalDeduct * taxRate);
+  const genSave = Math.round(genDeduct * taxRate);
+  const diff = legalSave - genSave;
+
+  document.getElementById('legal-limit').textContent = fmt(legalLimit);
+  document.getElementById('legal-deduct').textContent = fmt(legalDeduct);
+  document.getElementById('legal-save').textContent = fmt(legalSave);
+  document.getElementById('gen-limit').textContent = fmt(genLimit);
+  document.getElementById('gen-deduct').textContent = fmt(genDeduct);
+  document.getElementById('gen-save').textContent = fmt(genSave);
+  document.getElementById('diff-amount').textContent = '+' + fmt(diff);
+
+  const warn = document.getElementById('warn-corp');
+  if (donation > genLimit && donation <= legalLimit) {
+    warn.style.display = 'block';
+    warn.textContent = '⚠ 일반기부금은 한도 초과! 초과분 ' + fmt(donation - genLimit) + '은 손금불산입됩니다. 사회복지공동모금회에 기부하시면 전액 손금처리 가능합니다.';
+  } else {
+    warn.style.display = 'none';
+  }
+
+  const maxSave = Math.max(legalSave, genSave, 1);
+  document.getElementById('bar-legal').style.width = Math.round(legalSave / maxSave * 100) + '%';
+  document.getElementById('bar-gen').style.width = Math.round(genSave / maxSave * 100) + '%';
+  document.getElementById('bar-legal-label').textContent = fmt(legalSave);
+  document.getElementById('bar-gen-label').textContent = fmt(genSave);
+}
+
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-btn')[tab === 'individual' ? 0 : 1].classList.add('active');
+  document.getElementById('individual-panel').style.display = tab === 'individual' ? '' : 'none';
+  document.getElementById('corp-panel').style.display = tab === 'corp' ? '' : 'none';
+  document.getElementById('note-ind').style.display = tab === 'individual' ? '' : 'none';
+  document.getElementById('note-corp').style.display = tab === 'corp' ? '' : 'none';
+  document.getElementById('warn-ind').style.display = 'none';
+  document.getElementById('warn-corp').style.display = 'none';
+  if (tab === 'individual') updateIndividual();
+  else updateCorp();
+}
+
+updateIndividual();
+</script>
+</body>
+</html>
